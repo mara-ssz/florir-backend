@@ -9,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Service
 public class PedidoService {
@@ -30,7 +29,7 @@ public class PedidoService {
         return pedidoRepository.save(pedido);
     }
 
-    // Adiciona um item ao pedido e já subtrai do estoque
+    // Adiciona um item ao pedido
     public ItemPedido adicionarItem(ItemPedido item) {
         ItemPedidoId id = new ItemPedidoId();
         id.setIdPedido(item.getPedido().getIdPedido());
@@ -47,31 +46,20 @@ public class PedidoService {
         return itemPedidoRepository.save(item);
     }
 
-    // @Transactional garante que se algo falhar, tudo é revertido
-    // Finaliza o pedido, atualiza o estoque e registra a forma de pagamento
+    // Chama a procedure do banco que já faz tudo:
+    // atualiza status, forma de pagamento e subtrai o estoque
+    // @Transactional garante que se algo falhar tudo é revertido
     @Transactional
     public Pedido finalizarPedido(Integer idPedido, String formaPagamento) {
-        Pedido pedido = pedidoRepository.findById(idPedido)
+        // Executa a procedure sp_finalizar_pedido no banco
+        pedidoRepository.finalizarPedido(idPedido, formaPagamento);
+
+        // Retorna o pedido atualizado para o React
+        return pedidoRepository.findById(idPedido)
             .orElseThrow(() -> new RuntimeException("Pedido não encontrado"));
-
-        // Busca os itens do pedido e subtrai do estoque de cada produto
-        List<ItemPedido> itens = itemPedidoRepository.findAll()
-            .stream()
-            .filter(i -> i.getPedido().getIdPedido().equals(idPedido))
-            .toList();
-
-        for (ItemPedido item : itens) {
-            produtoService.removerEstoque(
-                item.getProduto().getIdProduto(),
-                item.getQuantidade()
-            );
-        }
-
-        pedido.setStatus("finalizado");
-        pedido.setFormaPagamento(formaPagamento);
-        return pedidoRepository.save(pedido);
     }
 
+    // Cancela o pedido
     public Pedido cancelarPedido(Integer idPedido) {
         Pedido pedido = pedidoRepository.findById(idPedido)
             .orElseThrow(() -> new RuntimeException("Pedido não encontrado"));

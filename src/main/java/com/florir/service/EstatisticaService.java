@@ -1,9 +1,9 @@
 package com.florir.service;
 
-import com.florir.model.Produto;
 import com.florir.model.Pedido;
 import com.florir.repository.PedidoRepository;
 import com.florir.repository.ItemPedidoRepository;
+import com.florir.repository.ProdutoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
@@ -23,6 +23,10 @@ public class EstatisticaService {
 
     @Autowired
     private ProdutoService produtoService;
+
+    // Injetado para chamar a function e a view do banco
+    @Autowired
+    private ProdutoRepository produtoRepository;
 
     // Retorna o total de vendas de hoje
     public Double vendasHoje() {
@@ -61,5 +65,17 @@ public class EstatisticaService {
         resumo.put("topProdutos", topProdutosMaisVendidos());
         resumo.put("vendasSemana", vendasUltimos7Dias());
         return resumo;
+    }
+
+    // Usa a function do banco para buscar estoque baixo com detalhes
+    // Retorna também a quantidade faltante de cada produto
+    public List<Object[]> estoqueBaixoDetalhado() {
+        return produtoRepository.buscarEstoqueBaixoDetalhado();
+    }
+
+    // Usa a view do banco para buscar histórico completo de vendas
+    // Junta Pedidos + Funcionarios + Produtos + Categorias em uma consulta só
+    public List<Object[]> resumoVendas() {
+        return produtoRepository.buscarResumoVendas();
     }
 }

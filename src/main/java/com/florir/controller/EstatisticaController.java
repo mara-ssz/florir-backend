@@ -14,13 +14,12 @@ public class EstatisticaController {
     private EstatisticaService service;
 
     // GET /dashboard/resumo — retorna todos os dados do dashboard de uma vez
-    // O React chama esse endpoint quando a tela de Dashboard carrega
     @GetMapping("/resumo")
     public Map<String, Object> resumo() {
         return service.resumoDashboard();
     }
 
-    // GET /dashboard/estoque-baixo — lista produtos abaixo do mínimo
+    // GET /dashboard/estoque-baixo — quantidade de produtos abaixo do mínimo
     @GetMapping("/estoque-baixo")
     public Object estoqueBaixo() {
         return service.quantidadeProdutosEmFalta();
@@ -36,5 +35,19 @@ public class EstatisticaController {
     @GetMapping("/vendas-semana")
     public Object vendasSemana() {
         return service.vendasUltimos7Dias();
+    }
+
+    // GET /dashboard/estoque-baixo-detalhado
+    // Chama a function do banco e retorna produtos com quantidade faltante
+    @GetMapping("/estoque-baixo-detalhado")
+    public Object estoqueBaixoDetalhado() {
+        return service.estoqueBaixoDetalhado();
+    }
+
+    // GET /dashboard/resumo-vendas
+    // Chama a view do banco e retorna histórico completo de vendas
+    @GetMapping("/resumo-vendas")
+    public Object resumoVendas() {
+        return service.resumoVendas();
     }
 }
